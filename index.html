@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Companion</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --bg-light: #f3f4f6;
+      --bg-dark: #1f2937;
+      --text-dark: #111827;
+      --text-light: #6b7280;
+      --border: #e5e7eb;
+    }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    /* AUTH */
+    .auth { width: 100%; max-width: 420px; background: #fff; border-radius: 16px; padding: 28px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+    .auth h1 { text-align: center; color: var(--primary); font-size: 22px; margin-bottom: 8px; }
+    .auth p { text-align: center; color: var(--text-light); margin-bottom: 20px; font-size: 14px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab { flex: 1; padding: 10px; border: 1px solid var(--border); border-radius: 8px; background: #fff; cursor: pointer; font-weight: 600; }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; color: var(--text-dark); margin-bottom: 6px; }
+    .field input { width: 100%; padding: 12px; border: 2px solid var(--border); border-radius: 8px; font-size: 14px; outline: none; }
+    .field input:focus { border-color: var(--primary); }
+    .btn { width: 100%; padding: 12px; border: none; background: var(--primary); color: #fff; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .btn:hover { background: var(--primary-dark); }
+    .error { display:none; margin-bottom: 12px; background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 8px; font-size: 13px; }
+    /* APP */
+    .app { display:none; width: 100%; max-width: 1200px; height: 85vh; max-height: 800px; background:#fff; border-radius:20px; overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,.25); }
+    .sidebar { width: 320px; background: var(--bg-dark); color: #fff; display:flex; flex-direction:column; }
+    .sh { padding: 20px; border-bottom: 1px solid #374151; }
+    .sh h2 { font-size: 18px; color: #fff; }
+    .sub { font-size: 12px; color: #9ca3af; margin-top: 4px; }
+    .ctx { display:flex; gap:10px; padding: 12px 16px; border-bottom: 1px solid #374151; }
+    .ctx .context-btn { flex: 1; padding: 8px; background: transparent; color:#fff; border:1px solid #374151; border-radius:6px; cursor:pointer; font-size: 12px; }
+    .ctx .context-btn.active { background: var(--primary); border-color: var(--primary); }
+    .newchat { margin: 12px 16px; }
+    .new-chat-btn { width:100%; padding: 10px; border:none; background: var(--primary); color:#fff; border-radius:8px; font-weight:700; cursor:pointer; }
+    .new-chat-btn:hover { background: var(--primary-dark); }
+    .conversations-list { flex:1; overflow-y:auto; padding: 12px; }
+    .conversation-item { background:#374151; border-radius:8px; padding:12px; margin-bottom:8px; cursor:pointer; }
+    .conversation-item:hover { background:#4b5563; }
+    .conversation-title { font-size: 14px; font-weight: 600; }
+    .conversation-meta { font-size: 11px; color:#cbd5e1; margin-top: 4px; }
+    .empty { color:#cbd5e1; font-size: 13px; padding: 12px; }
+    .stats { padding: 12px 16px; border-top: 1px solid #374151; font-size: 13px; color: #cbd5e1; }
+    .stat-line { display:flex; justify-content:space-between; padding: 6px 0; }
+    .main { flex:1; display:flex; flex-direction:column; background: var(--bg-light); }
+    .mh { background:#fff; padding: 16px 20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+    .mh h3 { font-size: 16px; color: var(--text-dark); }
+    .icon-btn { padding: 8px 12px; border: 1px solid var(--border); background:#fff; border-radius:8px; cursor:pointer; font-size: 13px; }
+    .icon-btn:hover { background: #f9fafb; }
+    .messages { flex:1; overflow-y:auto; padding: 20px; display:flex; flex-direction:column; gap:14px; }
+    .message { display:flex; gap:12px; max-width: 80%; }
+    .message.user { align-self:flex-end; flex-direction: row-reverse; }
+    .message-avatar { width: 36px; height:36px; border-radius:50%; background: #e5e7eb; color:#111; display:flex; align-items:center; justify-content:center; font-size: 11px; font-weight: 700; }
+    .message.user .message-avatar { background: var(--primary); color:#fff; }
+    .message.assistant .message-avatar { background: #ddd; color:#111; }
+    .message-content { background:#fff; border-radius: 12px; padding: 12px 14px; border: 1px solid #e5e7eb; line-height: 1.55; }
+    .message.user .message-content { background: #ffffff; border-color: #dfe3ff; }
+    .ci { background:#fff; padding: 16px 20px; border-top: 1px solid var(--border); }
+    .row { display:flex; gap: 10px; }
+    .row input { flex:1; padding: 12px; border: 2px solid var(--border); border-radius: 10px; outline:none; font-size: 14px; }
+    .row input:focus { border-color: var(--primary); }
+    .send-btn { padding: 12px 18px; border:none; background: var(--primary); color:#fff; border-radius: 10px; font-weight:700; cursor:pointer; }
+    .send-btn:hover { background: var(--primary-dark); }
+    .typing-indicator { display:flex; gap:6px; align-items:center; background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding: 10px 12px; }
+    .typing-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); animation: t 1.2s infinite; }
+    .typing-dot:nth-child(2) { animation-delay: .2s; }
+    .typing-dot:nth-child(3) { animation-delay: .4s; }
+    @keyframes t { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-8px)} }
+  </style>
+</head>
+<body>
+
+  <!-- AUTH -->
+  <div class="auth" id="auth">
+    <h1>Student Companion</h1>
+    <p>Sign in to start chatting</p>
+
+    <div class="error" id="authError"></div>
+
+    <div class="tabs">
+      <button class="tab active" id="tabLogin">Login</button>
+      <button class="tab" id="tabRegister">Register</button>
+    </div>
+
+    <form id="loginForm">
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="loginUsername" required />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="loginPassword" required />
+      </div>
+      <button type="submit" class="btn">Login</button>
+    </form>
+
+    <form id="registerForm" style="display:none;">
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="regUsername" required />
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="regEmail" required />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="regPassword" required />
+      </div>
+      <button type="submit" class="btn">Register</button>
+    </form>
+  </div>
+
+  <!-- APP -->
+  <div class="app" id="app">
+    <div class="sidebar">
+      <div class="sh">
+        <h2>Student Companion</h2>
+        <div class="sub" id="userInfo"></div>
+      </div>
+
+      <div class="ctx">
+        <button class="context-btn active" data-context="general">General</button>
+        <button class="context-btn" data-context="professional">Professional</button>
+        <button class="context-btn" data-context="personal">Personal</button>
+      </div>
+
+      <div class="newchat">
+        <button class="new-chat-btn" id="newChatBtn">New Chat</button>
+      </div>
+
+      <div class="conversations-list" id="conversationList"></div>
+
+      <div class="stats">
+        <div class="stat-line"><span>Total conversations</span><span id="stat-conversations">0</span></div>
+        <div class="stat-line"><span>Professional files</span><span id="stat-pro-files">0</span></div>
+        <div class="stat-line"><span>Personal files</span><span id="stat-personal-files">0</span></div>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="mh">
+        <h3>Chat</h3>
+        <div>
+          <button class="icon-btn" id="btnClear">Clear</button>
+          <button class="icon-btn" id="btnLogout">Logout</button>
+        </div>
+      </div>
+
+      <div class="messages" id="chatMessages">
+        <!-- messages -->
+      </div>
+
+      <div class="ci">
+        <div class="row">
+          <input id="messageInput" placeholder="Type your message..." />
+          <button class="send-btn" id="sendBtn">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = window.location.origin;
+
+    // State
+    let token = localStorage.getItem("token") || null;
+    let user = JSON.parse(localStorage.getItem("user") || "null");
+    let currentContext = "general";
+    let currentConversationId = null;
+
+    // DOM
+    const auth = document.getElementById("auth");
+    const app = document.getElementById("app");
+    const authError = document.getElementById("authError");
+    const tabLogin = document.getElementById("tabLogin");
+    const tabRegister = document.getElementById("tabRegister");
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+    const loginUsername = document.getElementById("loginUsername");
+    const loginPassword = document.getElementById("loginPassword");
+    const regUsername = document.getElementById("regUsername");
+    const regEmail = document.getElementById("regEmail");
+    const regPassword = document.getElementById("regPassword");
+    const userInfo = document.getElementById("userInfo");
+    const conversationList = document.getElementById("conversationList");
+    const statConv = document.getElementById("stat-conversations");
+    const statProFiles = document.getElementById("stat-pro-files");
+    const statPersonalFiles = document.getElementById("stat-personal-files");
+    const chatMessages = document.getElementById("chatMessages");
+    const messageInput = document.getElementById("messageInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const newChatBtn = document.getElementById("newChatBtn");
+    const btnClear = document.getElementById("btnClear");
+    const btnLogout = document.getElementById("btnLogout");
+
+    // Helpers
+    function headersAuth() {
+      return token
+        ? { "Content-Type": "application/json", "Authorization": `Bearer ${token}` }
+        : { "Content-Type": "application/json" };
+    }
+    function showError(msg) {
+      authError.textContent = msg; authError.style.display = "block";
+    }
+    function hideError() { authError.style.display = "none"; }
+
+    // UI
+    function addMessage(role, text) {
+      const wrap = document.createElement("div");
+      wrap.className = `message ${role}`;
+      wrap.innerHTML = `
+        <div class="message-avatar">${role === "user" ? "You" : "Assistant"}</div>
+        <div class="message-content"></div>
+      `;
+      wrap.querySelector(".message-content").textContent = text;
+      chatMessages.appendChild(wrap);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    function clearChat() { chatMessages.innerHTML = ""; }
+    function showTyping() {
+      const el = document.createElement("div");
+      el.id = "typingIndicator";
+      el.className = "message assistant";
+      el.innerHTML = `
+        <div class="message-avatar">Assistant</div>
+        <div class="typing-indicator">
+          <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+        </div>
+      `;
+      chatMessages.appendChild(el);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    function hideTyping() { const el = document.getElementById("typingIndicator"); if (el) el.remove(); }
+
+    // Auth
+    tabLogin.onclick = () => { tabLogin.classList.add("active"); tabRegister.classList.remove("active"); loginForm.style.display="block"; registerForm.style.display="none"; hideError(); };
+    tabRegister.onclick = () => { tabRegister.classList.add("active"); tabLogin.classList.remove("active"); registerForm.style.display="block"; loginForm.style.display="none"; hideError(); };
+
+    loginForm.onsubmit = async (e) => {
+      e.preventDefault(); hideError();
+      try {
+        const res = await fetch(`${API_URL}/api/login`, {
+          method:"POST", headers: headersAuth(),
+          body: JSON.stringify({ username: loginUsername.value.trim(), password: loginPassword.value.trim() })
+        });
+        const data = await res.json();
+        if (!res.ok) return showError(data.detail || "Login failed");
+        token = data.token; user = data.user;
+        localStorage.setItem("token", token);
+        localStorage.setItem("user", JSON.stringify(user));
+        auth.style.display="none"; app.style.display="flex";
+        userInfo.textContent = `${user.username} (${user.email})`;
+        await loadConversations(); await refreshStats();
+        clearChat(); addMessage("assistant", "Hello! How can I help?");
+      } catch (err) { showError("Network error."); }
+    };
+
+    registerForm.onsubmit = async (e) => {
+      e.preventDefault(); hideError();
+      try {
+        const res = await fetch(`${API_URL}/api/register`, {
+          method:"POST", headers: headersAuth(),
+          body: JSON.stringify({
+            username: regUsername.value.trim(),
+            email: regEmail.value.trim(),
+            password: regPassword.value.trim()
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) return showError(data.detail || "Registration failed");
+        token = data.token; user = data.user;
+        localStorage.setItem("token", token);
+        localStorage.setItem("user", JSON.stringify(user));
+        auth.style.display="none"; app.style.display="flex";
+        userInfo.textContent = `${user.username} (${user.email})`;
+        await loadConversations(); await refreshStats();
+        clearChat(); addMessage("assistant", "Hello! How can I help?");
+      } catch (err) { showError("Network error."); }
+    };
+
+    btnLogout.onclick = () => {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      token = null; user = null; currentConversationId = null;
+      app.style.display="none"; auth.style.display="block";
+    };
+
+    // Context switch
+    document.querySelectorAll(".context-btn").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        document.querySelectorAll(".context-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentContext = btn.dataset.context;
+        await loadConversations();
+        clearChat();
+        addMessage("assistant", `Context: ${currentContext}. Choose a conversation or start a new one.`);
+      });
+    });
+
+    // Conversations
+    async function newChat() {
+      if (!token) return alert("Please login first.");
+      const res = await fetch(`${API_URL}/api/conversations`, {
+        method:"POST", headers: headersAuth(),
+        body: JSON.stringify({ title: "New chat", context: currentContext })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) { console.error(data); return alert("Failed to create conversation"); }
+      currentConversationId = data.conversation.id;
+      await loadConversations();
+      clearChat(); addMessage("assistant","Conversation created. How can I help?");
+    }
+    newChatBtn.onclick = newChat;
+
+    async function loadConversations() {
+      if (!token) return;
+      const url = new URL(`${API_URL}/api/conversations`);
+      url.searchParams.set("context", currentContext);
+      const res = await fetch(url, { headers: headersAuth() });
+      const data = await res.json();
+      conversationList.innerHTML = "";
+      if (!res.ok || !data.success) { console.error(data); conversationList.innerHTML = `<div class="empty">No conversations.</div>`; return; }
+      if (!data.conversations.length) { conversationList.innerHTML = `<div class="empty">No conversations.</div>`; return; }
+      data.conversations.forEach(conv => {
+        const d = document.createElement("div");
+        d.className = "conversation-item";
+        d.innerHTML = `
+          <div class="conversation-title">${conv.title || "(untitled)"}</div>
+          <div class="conversation-meta">${new Date(conv.updated_at).toLocaleString()} • ${conv.message_count} messages</div>
+        `;
+        d.onclick = () => openConversation(conv.id);
+        conversationList.appendChild(d);
+      });
+    }
+
+    async function openConversation(id) {
+      if (!token) return;
+      const res = await fetch(`${API_URL}/api/conversations/${id}`, { headers: headersAuth() });
+      const data = await res.json();
+      if (!res.ok || !data.success) { console.error(data); return; }
+      currentConversationId = data.conversation.id;
+      currentContext = data.conversation.context;
+      // select corresponding context tab visually
+      document.querySelectorAll(".context-btn").forEach(b => b.classList.remove("active"));
+      document.querySelector(`.context-btn[data-context="${currentContext}"]`)?.classList.add("active");
+      clearChat();
+      data.conversation.messages.forEach(m => addMessage(m.role === "user" ? "user" : "assistant", m.content));
+    }
+
+    // Chat
+    async function sendMessage() {
+      const text = messageInput.value.trim();
+      if (!text) return;
+      if (!token) return alert("Please login first.");
+      if (!currentConversationId) {
+        await newChat();
+        if (!currentConversationId) return;
+      }
+      addMessage("user", text);
+      messageInput.value = "";
+      showTyping();
+      try {
+        const res = await fetch(`${API_URL}/api/chat`, {
+          method:"POST", headers: headersAuth(),
+          body: JSON.stringify({ conversation_id: currentConversationId, message: text })
+        });
+        const data = await res.json();
+        hideTyping();
+        if (!res.ok || !data.success) { console.error(data); addMessage("assistant","Error while generating response."); return; }
+        addMessage("assistant", data.response);
+        await loadConversations();
+        await refreshStats();
+      } catch (e) { hideTyping(); addMessage("assistant","Network error."); }
+    }
+    sendBtn.onclick = sendMessage;
+    messageInput.addEventListener("keypress", e => { if (e.key === "Enter") sendMessage(); });
+
+    // Stats
+    async function refreshStats() {
+      if (!token) return;
+      try {
+        const res = await fetch(`${API_URL}/api/stats`, { headers: headersAuth() });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          statConv.textContent = data.stats.total_conversations;
+          statProFiles.textContent = data.stats.professional_files;
+          statPersonalFiles.textContent = data.stats.personal_files;
+        }
+      } catch (e) { /* ignore */ }
+    }
+
+    // Clear (UI only)
+    btnClear.onclick = async () => {
+      clearChat();
+      addMessage("assistant","View cleared. This does not delete server data.");
+    };
+
+    // Init
+    (async function init() {
+      if (token && user) {
+        auth.style.display="none"; app.style.display="flex";
+        userInfo.textContent = `${user.username} (${user.email})`;
+        await loadConversations();
+        await refreshStats();
+        addMessage("assistant","Hello! How can I help?");
+      }
+    })();
+  </script>
+</body>
+</html>

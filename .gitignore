@@ -1,0 +1,21 @@
+# Environnements virtuels / caches
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Bases de données locales
+app.db
+*.sqlite3
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+
+# Secrets locaux (si jamais tu poses un .env dans backend/)
+.env
+*.env
+
+# Données générées
+data/
