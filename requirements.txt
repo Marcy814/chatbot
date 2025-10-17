@@ -1,7 +1,13 @@
 ﻿fastapi==0.115.0
 uvicorn[standard]==0.30.5
-pydantic==1.10.14
+
+# Pydantic v2 (obligatoire avec FastAPI récent)
+pydantic==2.9.2
+annotated-types>=0.6.0
+typing-extensions>=4.12.2
+
 python-dotenv==1.0.1
 SQLAlchemy==2.0.35
 Werkzeug==3.0.4
 PyJWT==2.9.0
+
