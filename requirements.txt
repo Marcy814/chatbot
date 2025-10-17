@@ -10,4 +10,5 @@ python-dotenv==1.0.1
 SQLAlchemy==2.0.35
 Werkzeug==3.0.4
 PyJWT==2.9.0
+openai>=1.50.0
 
